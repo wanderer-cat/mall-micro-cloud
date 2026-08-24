@@ -1,0 +1,20 @@
+# 服务端口（开发端口，避免冲突）
+server:
+  port: 9008
+spring:
+  config:
+    import: #导入多个文件：Data ID?group=Group
+      - nacos:mysql.yml?group=SECKILL_GROUP
+      - nacos:mybatis.yml
+      - nacos:log.yml
+      - nacos:knife4j.yml
+      - nacos:redis.yml
+      - nacos:thymeleaf.yml?group=SECKILL_GROUP
+
+
+---
+cache:
+  bloom:
+    name: seckill-activity-bloom
+    expectedInsertions: 10000
+    falseProbability: 0.1

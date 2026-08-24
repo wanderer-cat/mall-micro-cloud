@@ -1,0 +1,106 @@
+#--- 是文档分隔符，用来在同一个 .yml 文件里存放多个独立配置文档，各自互不干扰。
+---
+server:
+  port: 10000
+spring:
+  thymeleaf:
+    cache: false # 关闭页面缓存
+    encoding: UTF-8 # 模板编码
+    prefix: classpath:/templates/  # 页面映射路径页面映射路径,在resources目录下创建templates文件夹
+    suffix: .html # 试图后的后缀
+    mode: HTML5 # 模板模式
+---
+spring:
+  application:
+    name: mall-test-service
+  cloud:
+    nacos:
+      server-addr: 192.168.108.128:8848
+
+
+---
+spring:
+  config:
+    import:
+      - nacos:application-test.yml
+      - nacos:sentinel.yml
+      - nacos:common-feign.yml
+      - nacos:redis.yml
+---
+spring:
+  cloud:
+    nacos:
+      discovery:
+        metadata:
+          zone: beijing-a # 当前服务所在机房
+    loadbalancer:
+      # 开启内置区域优先策略
+      configurations: zone-preference
+      # 指定本地zone
+      zone: beijing-a
+      nacos:
+        enabled: true
+---
+feign:
+  sentinel:
+    enabled: true
+
+#---
+#spring:
+#  cloud:
+#    stream:
+#      rocketmq:
+#        binder:
+#          name-server: 192.168.108.128:9876  # NameServer 地址
+#      bindings:
+#        testOutput-out-0: #  绑定的 output 输出通道,作为生产者发送消息的目标
+#          destination: testA       # 生产者 Topic
+#          group: test-producer-group         # 生产者组名
+#        testInput-in-0: #  绑定的 input 输入通道,作为消费者接收消息的源
+#          destination: testA       # 消费者 Topic
+#          group: test-consumer-group         # 消费者组名
+#          consumer:
+#            max-attempts: 3 # 消费重试3次
+#        testInput1-in-0:
+#          destination: testA
+#          group: test1-consumer-group
+#          consumer:
+#            max-attempts: 3
+#        testMultipleInputOne-in-0:
+#          destination: testB
+#          group: test-multiple-consumer-group
+#          consumer:
+#            max-attempts: 3
+#        testMultipleInputTwo-in-0:
+#          destination: testB
+#          group: test-multiple-consumer-group
+#          consumer:
+#            max-attempts: 3
+#        testMultipleInputThree-in-0:
+#          destination: testB
+#          group: test-multiple-consumer-group
+#          consumer:
+#            max-attempts: 3
+#
+#        testOutput-out-1:
+#          destination: testB
+#          group: test-producer-group
+#          producer:
+#            partition-key-extractor-name: orderPartitionKeyExtractor
+#            partition-count: 3 # 必须配置，且与 testB 队列数一致
+#        testOutput-out-2:
+#          destination: testC
+#          group: test-producer-group
+#        testOrderInput-in-0:
+#          destination: testC
+#          group: test-order-consumer-group
+#          consumer:
+#            max-attempts: 3
+
+
+
+#---
+#spring:
+#  cloud:
+#    function:
+#      definition: testInput;testInput1;testMultipleInputOne;testMultipleInputTwo; testMultipleInputThree;testOrderInput
